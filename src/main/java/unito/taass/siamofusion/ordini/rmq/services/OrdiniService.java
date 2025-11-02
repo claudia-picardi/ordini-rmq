@@ -1,0 +1,95 @@
+package unito.taass.siamofusion.ordini.rmq.services;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import unito.taass.siamofusion.infrastructure.error.BusinessLogicException;
+import unito.taass.siamofusion.infrastructure.error.NotFoundException;
+import unito.taass.siamofusion.ordini.rmq.entities.ElementoMenu;
+import unito.taass.siamofusion.ordini.rmq.entities.Ordine;
+import unito.taass.siamofusion.ordini.rmq.entities.VoceOrdine;
+import unito.taass.siamofusion.ordini.rmq.repositories.OrdiniRepo;
+
+@Service
+public class OrdiniService {
+    private final MenuService menuService;
+    private final OrdiniRepo ordiniRepo;
+
+    OrdiniService(MenuService menuService,
+                  OrdiniRepo ordiniRepo) {
+        this.menuService = menuService;
+        this.ordiniRepo = ordiniRepo;
+    }
+
+    @Transactional
+    public Ordine getOrdine(int id) {
+        return ordiniRepo.findById(id)
+                .orElseThrow(() -> new NotFoundException("Ordine " + id + " non trovato"));
+    }
+
+    @Transactional
+    public Ordine getOrdinePerTavolo(int tavoloId) {
+        return ordiniRepo.findByTavoloId(tavoloId)
+                .orElseThrow(() -> new NotFoundException("Ordine non trovato per il tavolo " + tavoloId));
+    }
+
+    @Transactional
+    public Ordine[] getAllOrdini() {
+        return ordiniRepo.findAll().toArray(new Ordine[0]);
+    }
+
+    @Transactional
+    public Ordine creaOrdinePerTavolo(int idTavolo) {
+        boolean exists = ordiniRepo.existsByTavoloId(idTavolo);
+        if (exists)
+            throw new BusinessLogicException("Esiste già un ordine per il tavolo " + idTavolo);
+        Ordine ordine = new Ordine(idTavolo);
+        ordine = ordiniRepo.save(ordine);
+        // tavoliClient.assegnaOrdine(ordine.getTavoloId(), ordine.getId());
+        return ordine;
+    }
+
+    @Transactional
+    public Ordine aggiungiVoceOrdine(int idOrdine, int idElemento, int numero) {
+        Ordine ordine = getOrdine(idOrdine);
+        ElementoMenu elem = menuService.getElementoMenu(idElemento);
+        ordine.addElemento(elem, numero);
+        return ordine;
+    }
+
+    @Transactional
+    public Ordine eliminaOrdine(int idOrdine) {
+        Ordine ordine = getOrdine(idOrdine);
+        ordiniRepo.delete(ordine);
+        return ordine;
+    }
+
+    @Transactional
+    public VoceOrdine[] getVoci(int idOrdine) {
+        Ordine ordine = getOrdine(idOrdine);
+        return ordine.getVoci();
+    }
+
+    @Transactional
+    public VoceOrdine getVoceOrdine(int idOrdine, int idElemento) {
+        Ordine ordine = getOrdine(idOrdine);
+        VoceOrdine voce = ordine.getVoce(idElemento);
+        if (voce == null)
+            throw new NotFoundException("L'ordine " + idOrdine +
+                    " non ha una voce per l'elemento del menu " +  idElemento);
+        return voce;
+    }
+
+    @Transactional
+    public Ordine chiudiOrdine(int idOrdine) {
+        Ordine ordine = getOrdine(idOrdine);
+        ordine.chiudi();
+        return ordine;
+    }
+
+    @Transactional
+    public VoceOrdine[] confermaOrdine(int idOrdine) {
+        Ordine ordine = getOrdine(idOrdine);
+        VoceOrdine[] confermate = ordine.conferma();
+        return confermate;
+    }
+}
