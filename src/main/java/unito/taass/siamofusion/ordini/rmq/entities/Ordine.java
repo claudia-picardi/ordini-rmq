@@ -1,7 +1,6 @@
 package unito.taass.siamofusion.ordini.rmq.entities;
 
 import jakarta.persistence.*;
-import org.aspectj.weaver.ast.Or;
 import unito.taass.siamofusion.infrastructure.error.BusinessLogicException;
 
 import java.util.ArrayList;
@@ -10,7 +9,7 @@ import java.util.List;
 @Entity
 @Table(name = "ordini")
 public class Ordine {
-    public enum Stato {creato, attesa, confermato, chiuso}
+    public enum Stato {creato, in_modifica, confermato, chiuso}
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -67,7 +66,7 @@ public class Ordine {
         VoceOrdine voceOrdine = null;
         for (VoceOrdine v : voci) {
             if (v.getElemento().getId().equals(elemento.getId()) &&
-            v.getStato().equals(VoceOrdine.Stato.attesa)) {
+            v.getStato().equals(VoceOrdine.Stato.inserita)) {
                 voceOrdine = v;
             }
         }
@@ -80,29 +79,28 @@ public class Ordine {
         }
 
         // in ogni caso l'ordine diventa "in attesa"
-        this.stato = Stato.attesa;
+        this.stato = Stato.in_modifica;
         return voceOrdine;
     }
 
     public VoceOrdine removeElemento(ElementoMenu elemento, int numero) {
         if (this.stato == Stato.chiuso)
             throw new BusinessLogicException("L'ordine " + this.id +
-                    " è chiuso. Non è possibile aggiungere voci.");
+                    " è chiuso. Non è possibile rimuovere voci.");
         VoceOrdine voceOrdine = null;
 
         // verifica se c'è una voce "in attesa" per l'elemento in questione.
         // già che c'è conta gli elementi "in attesa"
         int attesa = 0;
         for (VoceOrdine v : voci) {
-            if (v.getStato().equals(VoceOrdine.Stato.attesa)) {
+            if (v.getStato().equals(VoceOrdine.Stato.inserita)) {
                 attesa++;
             }
-            if (v.getElemento().getId().equals(elemento.getId()) &&
-            v.getStato().equals(VoceOrdine.Stato.attesa)) {
+            if (v.getElemento().getId().equals(elemento.getId())) {
                 voceOrdine = v;
             }
         }
-        if (voceOrdine != null) {
+        if (voceOrdine != null && voceOrdine.getStato().equals(VoceOrdine.Stato.inserita)) {
             voceOrdine.togli(numero);
             if (voceOrdine.getNumero() == 0) {
                 voci.remove(voceOrdine);
@@ -111,9 +109,12 @@ public class Ordine {
                 if (voci.isEmpty()) {
                     this.stato = Stato.creato;
                 } else if (attesa == 1){
-                    this.stato = Stato.attesa;
+                    this.stato = Stato.confermato;
                 }
             }
+        } else if (voceOrdine != null) {
+            throw new BusinessLogicException("L'ordine dell'elemento specificato " +
+                    "è già confermato. Impossibile eliminare.");
         }
         return voceOrdine;
     }
@@ -129,7 +130,7 @@ public class Ordine {
     public void chiudi() {
         // eventuali voci in attesa di conferma vengono eliminate
         List<VoceOrdine> inAttesa = this.voci.stream().filter(v ->
-                v.getStato().equals(VoceOrdine.Stato.attesa))
+                v.getStato().equals(VoceOrdine.Stato.inserita))
                 .toList();
 
         for (VoceOrdine v : inAttesa) {
@@ -145,9 +146,9 @@ public class Ordine {
         if (this.stato == Stato.confermato)
             return new VoceOrdine[0];
 
-        // se l'ordine è appena creato o chiuso
+        // se l'ordine è vuoto o chiuso
         // non lo si può confermare
-        if (this.stato != Stato.attesa) {
+        if (this.stato.equals(Stato.creato) || this.stato.equals(Stato.chiuso)) {
             throw new BusinessLogicException("L'ordine " + this.id +
                     " è in stato " + this.stato + ". Non può " +
                     "essere confermato.");
@@ -155,7 +156,7 @@ public class Ordine {
 
         // le voci in attesa vengono confermate e restituite
         List<VoceOrdine> inAttesa = this.voci.stream().filter(v ->
-                        v.getStato().equals(VoceOrdine.Stato.attesa))
+                        v.getStato().equals(VoceOrdine.Stato.inserita))
                 .toList();
 
         for (VoceOrdine v : inAttesa) {

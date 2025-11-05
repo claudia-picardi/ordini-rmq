@@ -7,7 +7,7 @@ import jakarta.persistence.*;
 @Entity
 @Table(name = "voci_ordini")
 public class VoceOrdine {
-    public enum Stato {attesa, confermato}
+    public enum Stato {inserita, confermata}
 
     @EmbeddedId
     private VoceOrdineId id;
@@ -36,7 +36,7 @@ public class VoceOrdine {
         this.ordine = ordine;
         this.elemento = elemento;
         this.numero = numero;
-        this.stato = Stato.attesa;
+        this.stato = Stato.inserita;
         this.id = new VoceOrdineId(ordine.getId(), elemento.getId());
     }
 
@@ -61,18 +61,18 @@ public class VoceOrdine {
     }
 
     public int aggiungi(int numero) {
-        if (this.stato != Stato.confermato)
+        if (this.stato != Stato.confermata)
             this.numero += numero;
         return this.numero;
     }
 
     public int togli(int numero) {
-        if (this.stato != Stato.confermato)
+        if (this.stato != Stato.confermata)
             this.numero = Math.max(this.numero - numero, 0);
         return this.numero;
     }
 
     public void conferma() {
-        this.stato = Stato.confermato;
+        this.stato = Stato.confermata;
     }
 }

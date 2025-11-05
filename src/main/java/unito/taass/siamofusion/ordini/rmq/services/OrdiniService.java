@@ -39,9 +39,11 @@ public class OrdiniService {
 
     @Transactional
     public Ordine creaOrdinePerTavolo(int idTavolo) {
-        boolean exists = ordiniRepo.existsByTavoloId(idTavolo);
+        boolean exists = ordiniRepo.existsByTavoloIdAndStatoNot(idTavolo,
+                Ordine.Stato.chiuso);
         if (exists)
-            throw new BusinessLogicException("Esiste già un ordine per il tavolo " + idTavolo);
+            throw new BusinessLogicException("Esiste già un ordine aperto per il tavolo " +
+                    idTavolo);
         Ordine ordine = new Ordine(idTavolo);
         ordine = ordiniRepo.save(ordine);
         // tavoliClient.assegnaOrdine(ordine.getTavoloId(), ordine.getId());
@@ -56,12 +58,12 @@ public class OrdiniService {
         return ordine;
     }
 
-    @Transactional
+    /* @Transactional
     public Ordine eliminaOrdine(int idOrdine) {
         Ordine ordine = getOrdine(idOrdine);
         ordiniRepo.delete(ordine);
         return ordine;
-    }
+    } */
 
     @Transactional
     public VoceOrdine[] getVoci(int idOrdine) {
@@ -89,7 +91,6 @@ public class OrdiniService {
     @Transactional
     public VoceOrdine[] confermaOrdine(int idOrdine) {
         Ordine ordine = getOrdine(idOrdine);
-        VoceOrdine[] confermate = ordine.conferma();
-        return confermate;
+        return ordine.conferma();
     }
 }
