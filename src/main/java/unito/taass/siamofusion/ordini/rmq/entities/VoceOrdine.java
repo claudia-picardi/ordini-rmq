@@ -7,7 +7,7 @@ import jakarta.persistence.*;
 @Entity
 @Table(name = "voci_ordini")
 public class VoceOrdine {
-    public enum Stato {inserita, confermata}
+    public enum Stato {in_sospeso, confermata}
 
     @EmbeddedId
     private VoceOrdineId id;
@@ -36,7 +36,7 @@ public class VoceOrdine {
         this.ordine = ordine;
         this.elemento = elemento;
         this.numero = numero;
-        this.stato = Stato.inserita;
+        this.stato = Stato.in_sospeso;
         this.id = new VoceOrdineId(ordine.getId(), elemento.getId());
     }
 

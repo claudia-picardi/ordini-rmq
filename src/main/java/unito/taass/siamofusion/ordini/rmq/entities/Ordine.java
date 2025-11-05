@@ -66,7 +66,7 @@ public class Ordine {
         VoceOrdine voceOrdine = null;
         for (VoceOrdine v : voci) {
             if (v.getElemento().getId().equals(elemento.getId()) &&
-            v.getStato().equals(VoceOrdine.Stato.inserita)) {
+            v.getStato().equals(VoceOrdine.Stato.in_sospeso)) {
                 voceOrdine = v;
             }
         }
@@ -93,14 +93,14 @@ public class Ordine {
         // già che c'è conta gli elementi "in attesa"
         int attesa = 0;
         for (VoceOrdine v : voci) {
-            if (v.getStato().equals(VoceOrdine.Stato.inserita)) {
+            if (v.getStato().equals(VoceOrdine.Stato.in_sospeso)) {
                 attesa++;
             }
             if (v.getElemento().getId().equals(elemento.getId())) {
                 voceOrdine = v;
             }
         }
-        if (voceOrdine != null && voceOrdine.getStato().equals(VoceOrdine.Stato.inserita)) {
+        if (voceOrdine != null && voceOrdine.getStato().equals(VoceOrdine.Stato.in_sospeso)) {
             voceOrdine.togli(numero);
             if (voceOrdine.getNumero() == 0) {
                 voci.remove(voceOrdine);
@@ -130,7 +130,7 @@ public class Ordine {
     public void chiudi() {
         // eventuali voci in attesa di conferma vengono eliminate
         List<VoceOrdine> inAttesa = this.voci.stream().filter(v ->
-                v.getStato().equals(VoceOrdine.Stato.inserita))
+                v.getStato().equals(VoceOrdine.Stato.in_sospeso))
                 .toList();
 
         for (VoceOrdine v : inAttesa) {
@@ -156,7 +156,7 @@ public class Ordine {
 
         // le voci in attesa vengono confermate e restituite
         List<VoceOrdine> inAttesa = this.voci.stream().filter(v ->
-                        v.getStato().equals(VoceOrdine.Stato.inserita))
+                        v.getStato().equals(VoceOrdine.Stato.in_sospeso))
                 .toList();
 
         for (VoceOrdine v : inAttesa) {
