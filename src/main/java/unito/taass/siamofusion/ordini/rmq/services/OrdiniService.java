@@ -4,20 +4,28 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import unito.taass.siamofusion.infrastructure.error.BusinessLogicException;
 import unito.taass.siamofusion.infrastructure.error.NotFoundException;
+import unito.taass.siamofusion.ordini.rmq.dto.DTOMapper;
+import unito.taass.siamofusion.ordini.rmq.dto.event.OrdineEvent;
 import unito.taass.siamofusion.ordini.rmq.entities.ElementoMenu;
 import unito.taass.siamofusion.ordini.rmq.entities.Ordine;
 import unito.taass.siamofusion.ordini.rmq.entities.VoceOrdine;
+import unito.taass.siamofusion.ordini.rmq.messaging.OrdineEventPublisher;
 import unito.taass.siamofusion.ordini.rmq.repositories.OrdiniRepo;
+
+import java.util.Arrays;
 
 @Service
 public class OrdiniService {
     private final MenuService menuService;
     private final OrdiniRepo ordiniRepo;
+    private final OrdineEventPublisher ordinePublisher;
 
     OrdiniService(MenuService menuService,
-                  OrdiniRepo ordiniRepo) {
+                  OrdiniRepo ordiniRepo,
+                  OrdineEventPublisher ordinePublisher) {
         this.menuService = menuService;
         this.ordiniRepo = ordiniRepo;
+        this.ordinePublisher = ordinePublisher;
     }
 
     @Transactional
@@ -91,6 +99,16 @@ public class OrdiniService {
     @Transactional
     public VoceOrdine[] confermaOrdine(int idOrdine) {
         Ordine ordine = getOrdine(idOrdine);
+        VoceOrdine[] nuoveVoci = ordine.conferma();
+        if (nuoveVoci.length > 0) {
+            OrdineEvent event = new OrdineEvent(ordine.getId(),
+                    ordine.getTavoloId(),
+                    Arrays.stream(nuoveVoci)
+                            .map(DTOMapper::toDto)
+                            .toList());
+            ordinePublisher.publishOrdineEvent(Ordine.Stato.confermato.toString(),
+                            event);
+        }
         return ordine.conferma();
     }
 }

@@ -15,7 +15,7 @@ public class Ordine {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private Integer tavoloId;
 
     @Enumerated(EnumType.STRING)

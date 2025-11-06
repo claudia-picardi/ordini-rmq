@@ -31,11 +31,11 @@ class OrdiniController {
         return ResponseEntity.ok(DTOMapper.toDto(ordine));
     }
 
-    @DeleteMapping("{id}")
+    /* @DeleteMapping("{id}")
     ResponseEntity<OrdineDetailDto> eliminaOrdine(@PathVariable Integer id) {
         Ordine ordine = ordiniService.eliminaOrdine(id);
         return ResponseEntity.ok(DTOMapper.toDto(ordine));
-    }
+    } */
 
     /* @PostMapping("")
     ResponseEntity<OrdineDetailDto> creaOrdine(@RequestBody OrdineCreateRequest richiesta) {
