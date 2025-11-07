@@ -39,7 +39,8 @@ public class OrdiniService {
 
     @Transactional
     public Ordine getOrdinePerTavolo(int tavoloId) {
-        return ordiniRepo.findByTavoloId(tavoloId)
+        // TODO-DONE: ordine APERTO per tavolo
+        return ordiniRepo.findByTavoloIdAndStatoNot(tavoloId, Ordine.Stato.chiuso)
                 .orElseThrow(() -> new NotFoundException("Ordine non trovato per il tavolo " + tavoloId));
     }
 
@@ -118,6 +119,12 @@ public class OrdiniService {
                 event);
         }
         return ordine;
+    }
+
+    @Transactional
+    public Ordine chiudiOrdinePerTavolo(int idTavolo) {
+        Ordine ordine = this.getOrdinePerTavolo(idTavolo);
+        return this.chiudiOrdine(ordine.getId());
     }
 
     @Transactional

@@ -9,16 +9,15 @@ public class TavoloEventHandler {
     private final OrdiniService ordiniService;
 
     public TavoloEventHandler(OrdiniService ordiniService) {
+
         this.ordiniService = ordiniService;
     }
 
     public void handle(String event, TavoloEvent payload) {
         switch(event) {
             case "occupato" -> ordiniService.creaOrdinePerTavolo(payload.tavoloId());
-            case "pagato" -> {
-                Ordine ordine = ordiniService.getOrdinePerTavolo(payload.tavoloId());
-                ordiniService.chiudiOrdine(ordine.getId());
-            }
+            // TODO-DONE: ordiniService fa "chiudi ordine per tavolo"
+            case "pagato" -> ordiniService.chiudiOrdinePerTavolo(payload.tavoloId());
             default -> {}
         }
     }

@@ -17,7 +17,8 @@ public class RabbitConfig extends BaseRabbitConfig {
     }
 
     @Bean
-    public Binding tavoloBinding(Queue tavoloQueue, TopicExchange siamofusionExchange) {
+    public Binding tavoloBinding(Queue tavoloQueue,
+                                 TopicExchange siamofusionExchange) {
         String binding = RabbitContracts.bindAllFor(RabbitContracts.ROUTING_TAVOLO_PREFIX);
         return BindingBuilder
                 .bind(tavoloQueue)
