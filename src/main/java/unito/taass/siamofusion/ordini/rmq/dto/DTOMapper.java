@@ -5,7 +5,6 @@ import unito.taass.siamofusion.ordini.rmq.entities.Ordine;
 import unito.taass.siamofusion.ordini.rmq.entities.VoceOrdine;
 
 import java.util.Arrays;
-import java.util.List;
 
 public class DTOMapper {
 
@@ -23,7 +22,7 @@ public class DTOMapper {
     }
 
     public static VoceOrdineDTO toDto(VoceOrdine voceOrdine) {
-        return new VoceOrdineDTO(toDto(voceOrdine.getElemento()), voceOrdine.getNumero());
+        return new VoceOrdineDTO(voceOrdine.getElemento().getId(), voceOrdine.getNumero());
     }
 
     public static OrdineDetailDto toDto(Ordine ordine) {

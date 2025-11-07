@@ -9,16 +9,15 @@ import jakarta.persistence.*;
 public class VoceOrdine {
     public enum Stato {in_sospeso, confermata}
 
-    @EmbeddedId
-    private VoceOrdineId id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Integer id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @MapsId("idElemento")
     @JoinColumn(name = "id_ordine", nullable = false)
     private ElementoMenu elemento;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @MapsId("idOrdine")
     @JoinColumn(name = "id_elemento", nullable = false)
     @JsonIgnore
     private Ordine ordine;
@@ -37,10 +36,9 @@ public class VoceOrdine {
         this.elemento = elemento;
         this.numero = numero;
         this.stato = Stato.in_sospeso;
-        this.id = new VoceOrdineId(ordine.getId(), elemento.getId());
     }
 
-    public VoceOrdineId getId() {
+    public Integer getId() {
         return id;
     }
 

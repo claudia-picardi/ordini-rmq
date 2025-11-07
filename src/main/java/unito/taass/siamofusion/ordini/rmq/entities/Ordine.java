@@ -49,7 +49,7 @@ public class Ordine {
 
     public VoceOrdine getVoce(Integer idElemento) {
         return voci.stream()
-                .filter(v -> v.getId().getIdElemento().equals(idElemento))
+                .filter(v -> v.getElemento().getId().equals(idElemento))
                 .findFirst().orElse(null);
     }
 

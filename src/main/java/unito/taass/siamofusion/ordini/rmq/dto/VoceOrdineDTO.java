@@ -1,4 +1,4 @@
 package unito.taass.siamofusion.ordini.rmq.dto;
 
-public record VoceOrdineDTO(ElementoMenuDto elemento, int quantita) {
+public record VoceOrdineDTO(int elementoId, int quantita) {
 }

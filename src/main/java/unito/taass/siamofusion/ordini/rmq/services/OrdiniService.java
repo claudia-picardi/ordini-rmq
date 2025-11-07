@@ -5,6 +5,7 @@ import org.springframework.transaction.annotation.Transactional;
 import unito.taass.siamofusion.infrastructure.error.BusinessLogicException;
 import unito.taass.siamofusion.infrastructure.error.NotFoundException;
 import unito.taass.siamofusion.ordini.rmq.dto.DTOMapper;
+import unito.taass.siamofusion.ordini.rmq.dto.VoceOrdineDTO;
 import unito.taass.siamofusion.ordini.rmq.dto.event.OrdineEvent;
 import unito.taass.siamofusion.ordini.rmq.entities.ElementoMenu;
 import unito.taass.siamofusion.ordini.rmq.entities.Ordine;
@@ -12,7 +13,9 @@ import unito.taass.siamofusion.ordini.rmq.entities.VoceOrdine;
 import unito.taass.siamofusion.ordini.rmq.messaging.OrdineEventPublisher;
 import unito.taass.siamofusion.ordini.rmq.repositories.OrdiniRepo;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 @Service
 public class OrdiniService {
@@ -54,6 +57,11 @@ public class OrdiniService {
                     idTavolo);
         Ordine ordine = new Ordine(idTavolo);
         ordine = ordiniRepo.save(ordine);
+        OrdineEvent event = new OrdineEvent(ordine.getId(),
+                idTavolo,
+                new ArrayList<>());
+        ordinePublisher.publishOrdineEvent(ordine.getStato().toString(),
+                event);
         // tavoliClient.assegnaOrdine(ordine.getTavoloId(), ordine.getId());
         return ordine;
     }
@@ -62,7 +70,15 @@ public class OrdiniService {
     public Ordine aggiungiVoceOrdine(int idOrdine, int idElemento, int numero) {
         Ordine ordine = getOrdine(idOrdine);
         ElementoMenu elem = menuService.getElementoMenu(idElemento);
-        ordine.addElemento(elem, numero);
+        VoceOrdine aggiunta = ordine.addElemento(elem, numero);
+        if (ordine.getStato() == Ordine.Stato.in_modifica) {
+            OrdineEvent event = new OrdineEvent(ordine.getId(),
+                    ordine.getTavoloId(),
+                    new ArrayList<>(List.of(DTOMapper.toDto(aggiunta))));
+
+            ordinePublisher.publishOrdineEvent(ordine.getStato().toString(),
+                    event);
+        }
         return ordine;
     }
 
@@ -92,7 +108,15 @@ public class OrdiniService {
     @Transactional
     public Ordine chiudiOrdine(int idOrdine) {
         Ordine ordine = getOrdine(idOrdine);
+        Ordine.Stato precedente = ordine.getStato();
         ordine.chiudi();
+        if (ordine.getStato() != precedente) {
+        OrdineEvent event = new OrdineEvent(ordine.getId(),
+                ordine.getTavoloId(),
+                new ArrayList<>());
+        ordinePublisher.publishOrdineEvent(ordine.getStato().toString(),
+                event);
+        }
         return ordine;
     }
 
@@ -106,7 +130,7 @@ public class OrdiniService {
                     Arrays.stream(nuoveVoci)
                             .map(DTOMapper::toDto)
                             .toList());
-            ordinePublisher.publishOrdineEvent(Ordine.Stato.confermato.toString(),
+            ordinePublisher.publishOrdineEvent(ordine.getStato().toString(),
                             event);
         }
         return ordine.conferma();
