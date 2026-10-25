@@ -2,8 +2,8 @@ package unito.taass.siamofusion.ordini.rmq.services;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import unito.taass.siamofusion.infrastructure.error.BusinessLogicException;
-import unito.taass.siamofusion.infrastructure.error.NotFoundException;
+import unito.taass.siamofusion.split.infrastructure.exceptions.ConflictException;
+import unito.taass.siamofusion.split.infrastructure.exceptions.NotFoundException;
 import unito.taass.siamofusion.ordini.rmq.dto.DTOMapper;
 import unito.taass.siamofusion.ordini.rmq.dto.VoceOrdineDTO;
 import unito.taass.siamofusion.ordini.rmq.dto.event.OrdineEvent;
@@ -54,7 +54,7 @@ public class OrdiniService {
         boolean exists = ordiniRepo.existsByTavoloIdAndStatoNot(idTavolo,
                 Ordine.Stato.chiuso);
         if (exists)
-            throw new BusinessLogicException("Esiste già un ordine aperto per il tavolo " +
+            throw new ConflictException("Esiste già un ordine aperto per il tavolo " +
                     idTavolo);
         Ordine ordine = new Ordine(idTavolo);
         ordine = ordiniRepo.save(ordine);

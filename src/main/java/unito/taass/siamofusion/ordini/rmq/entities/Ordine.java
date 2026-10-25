@@ -1,7 +1,7 @@
 package unito.taass.siamofusion.ordini.rmq.entities;
 
 import jakarta.persistence.*;
-import unito.taass.siamofusion.infrastructure.error.BusinessLogicException;
+import unito.taass.siamofusion.split.infrastructure.exceptions.ConflictException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -59,7 +59,7 @@ public class Ordine {
 
     public VoceOrdine addElemento(ElementoMenu elemento, int numero) {
         if (this.stato == Stato.chiuso)
-            throw new BusinessLogicException("L'ordine " + this.id +
+            throw new ConflictException("L'ordine " + this.id +
                     " è chiuso. Non è possibile aggiungere voci.");
 
         // verifica se c'è una voce "in attesa" per lo stesso elemento
@@ -85,7 +85,7 @@ public class Ordine {
 
     public VoceOrdine removeElemento(ElementoMenu elemento, int numero) {
         if (this.stato == Stato.chiuso)
-            throw new BusinessLogicException("L'ordine " + this.id +
+            throw new ConflictException("L'ordine " + this.id +
                     " è chiuso. Non è possibile rimuovere voci.");
         VoceOrdine voceOrdine = null;
 
@@ -113,7 +113,7 @@ public class Ordine {
                 }
             }
         } else if (voceOrdine != null) {
-            throw new BusinessLogicException("L'ordine dell'elemento specificato " +
+            throw new ConflictException("L'ordine dell'elemento specificato " +
                     "è già confermato. Impossibile eliminare.");
         }
         return voceOrdine;
@@ -149,7 +149,7 @@ public class Ordine {
         // se l'ordine è vuoto o chiuso
         // non lo si può confermare
         if (this.stato.equals(Stato.creato) || this.stato.equals(Stato.chiuso)) {
-            throw new BusinessLogicException("L'ordine " + this.id +
+            throw new ConflictException("L'ordine " + this.id +
                     " è in stato " + this.stato + ". Non può " +
                     "essere confermato.");
         }

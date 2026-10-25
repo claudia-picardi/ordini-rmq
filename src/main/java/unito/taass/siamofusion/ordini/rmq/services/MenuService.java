@@ -2,7 +2,7 @@ package unito.taass.siamofusion.ordini.rmq.services;
 
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;
-import unito.taass.siamofusion.infrastructure.error.NotFoundException;
+import unito.taass.siamofusion.split.infrastructure.exceptions.NotFoundException;
 import unito.taass.siamofusion.ordini.rmq.entities.ElementoMenu;
 import unito.taass.siamofusion.ordini.rmq.repositories.ElementiMenuRepo;
 

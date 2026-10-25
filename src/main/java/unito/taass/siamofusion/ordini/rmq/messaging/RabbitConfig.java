@@ -3,8 +3,8 @@ package unito.taass.siamofusion.ordini.rmq.messaging;
 import org.springframework.amqp.core.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import unito.taass.siamofusion.infrastructure.messaging.BaseRabbitConfig;
-import unito.taass.siamofusion.infrastructure.messaging.RabbitContracts;
+import unito.taass.siamofusion.split.infrastructure.messaging.BaseRabbitConfig;
+import unito.taass.siamofusion.split.infrastructure.messaging.RabbitContracts;
 
 @Configuration
 public class RabbitConfig extends BaseRabbitConfig {
