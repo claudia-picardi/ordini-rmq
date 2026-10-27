@@ -140,6 +140,6 @@ public class OrdiniService {
             ordinePublisher.publishOrdineEvent(ordine.getStato().toString(),
                             event);
         }
-        return ordine.conferma();
+        return nuoveVoci;
     }
 }
