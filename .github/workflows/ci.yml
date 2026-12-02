@@ -13,18 +13,18 @@ jobs:
 
     steps:
       - name: Checkout di ordini
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # sf-infrastructure non è su un repository Maven: la compiliamo dai sorgenti
       - name: Checkout di sf-infrastructure
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: claudia-picardi/sf-infrastructure
           ref: main
           path: sf-infrastructure
 
       - name: Installa il JDK 25
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '25'
