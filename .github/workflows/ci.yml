@@ -36,6 +36,3 @@ jobs:
 
       - name: Build e test
         run: ./mvnw -B verify
-        timeout-minutes: 10
-        env:
-          MVNW_VERBOSE: true
