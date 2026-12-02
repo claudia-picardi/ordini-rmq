@@ -10,19 +10,23 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestTemplate;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.core.MessageProperties;
+import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
-import tools.jackson.databind.json.JsonMapper;
 import unito.taass.siamofusion.ordini.rmq.dto.event.OrdineEvent;
 import unito.taass.siamofusion.ordini.rmq.entities.ElementoMenu;
 import unito.taass.siamofusion.ordini.rmq.entities.Ordine;
 import unito.taass.siamofusion.ordini.rmq.messaging.OrdineEventPublisher;
+import unito.taass.siamofusion.ordini.rmq.messaging.RabbitConfig;
 import unito.taass.siamofusion.ordini.rmq.repositories.OrdiniRepo;
 import unito.taass.siamofusion.ordini.rmq.services.MenuService;
 import unito.taass.siamofusion.ordini.rmq.services.OrdiniService;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.eq;
@@ -33,14 +37,16 @@ import static org.mockito.Mockito.*;
  * questo servizio deve soddisfare le aspettative del consumatore "pass",
  * descritte in src/test/resources/pacts.
  */
-// contesto minimo: solo OrdiniService, senza web, DB e RabbitMQ
-@SpringBootTest(classes = OrdiniService.class,
+// contesto minimo: OrdiniService e la configurazione dei messaggi,
+// senza web, DB e connessione a RabbitMQ
+@SpringBootTest(classes = {OrdiniService.class, RabbitConfig.class},
         webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @Provider("ordini")
 @PactFolder("src/test/resources/pacts")
 class OrdineConfermatoContractTest {
 
     @Autowired OrdiniService service;
+    @Autowired MessageConverter messageConverter;   // lo stesso usato in produzione
     @MockitoBean MenuService menuService;
     @MockitoBean OrdiniRepo ordiniRepo;
     @MockitoBean OrdineEventPublisher publisher;
@@ -72,6 +78,7 @@ class OrdineConfermatoContractTest {
         // catturiamo l'evento che il service ha passato al publisher
         ArgumentCaptor<OrdineEvent> evento = ArgumentCaptor.forClass(OrdineEvent.class);
         verify(publisher).publishOrdineEvent(eq("confermato"), evento.capture());
-        return JsonMapper.builder().build().writeValueAsString(evento.getValue());
+        Message messaggio = messageConverter.toMessage(evento.getValue(), new MessageProperties());
+        return new String(messaggio.getBody(), StandardCharsets.UTF_8);
     }
 }
