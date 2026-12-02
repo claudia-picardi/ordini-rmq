@@ -16,6 +16,7 @@ public class MenuService {
 
     @PostConstruct
     private void initElementiMenu() {
+        if (elementiMenuRepo.count() > 0) return;
         elementiMenuRepo.save(new ElementoMenu(ElementoMenu.Tipo.bar,
                 "Bevande analcoliche",
                 "Acqua minerale 1lt",
