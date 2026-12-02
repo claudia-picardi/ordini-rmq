@@ -10,7 +10,7 @@
     </parent>
     <groupId>unito.taass.siamofusion</groupId>
     <artifactId>sf-ordini-rmq</artifactId>
-    <version>0.0.1</version>
+    <version>1.0.0</version>
     <name>sf-ordini-rmq</name>
     <description>sf-ordini-rmq</description>
     <url/>

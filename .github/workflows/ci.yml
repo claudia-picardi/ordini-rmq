@@ -39,24 +39,36 @@ jobs:
       - name: Build e test
         run: ./mvnw -B verify
 
+      # tag dell'immagine: da main la versione del pom, altrimenti versione-hash
+      - name: Calcola il tag dell'immagine
+        run: |
+          VERSION=$(./mvnw -q help:evaluate -Dexpression=project.version -DforceStdout)
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            TAG="$VERSION"
+          else
+            TAG="$VERSION-${GITHUB_SHA::7}"
+          fi
+          echo "Tag: $TAG"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+
       # l'immagine si costruisce e si pubblica solo sui push, non sulle pull request
       - name: Costruisce l'immagine Docker
         if: github.event_name == 'push'
-        run: docker build -t $IMAGE:${{ github.sha }} .
+        run: docker build -t $IMAGE:$TAG .
 
       - name: Accede a Docker Hub
         if: github.event_name == 'push'
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           username: claudiapicardi
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Pubblica l'immagine
         if: github.event_name == 'push'
-        run: docker push $IMAGE:${{ github.sha }}
+        run: docker push $IMAGE:$TAG
 
       - name: Aggiorna il tag latest
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          docker tag $IMAGE:${{ github.sha }} $IMAGE:latest
+          docker tag $IMAGE:$TAG $IMAGE:latest
           docker push $IMAGE:latest
