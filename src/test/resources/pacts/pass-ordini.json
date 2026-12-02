@@ -1,0 +1,25 @@
+{
+  "consumer": { "name": "pass" },
+  "provider": { "name": "ordini" },
+  "messages": [
+    {
+      "description": "un ordine confermato",
+      "metaData": { "contentType": "application/json" },
+      "contents": {
+        "ordineId": 1,
+        "tavoloId": 1,
+        "vociConfermate": [ { "elementoId": 1, "quantita": 1 } ]
+      },
+      "matchingRules": {
+        "body": {
+          "$.ordineId": { "matchers": [ { "match": "integer" } ] },
+          "$.tavoloId": { "matchers": [ { "match": "integer" } ] },
+          "$.vociConfermate": { "matchers": [ { "match": "type", "min": 1 } ] },
+          "$.vociConfermate[*].elementoId": { "matchers": [ { "match": "integer" } ] },
+          "$.vociConfermate[*].quantita": { "matchers": [ { "match": "integer" } ] }
+        }
+      }
+    }
+  ],
+  "metadata": { "pactSpecification": { "version": "3.0.0" } }
+}
