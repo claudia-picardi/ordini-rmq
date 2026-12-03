@@ -36,6 +36,7 @@ class OrdineTest {
 
     @Test
     void unNuovoOrdineENelloStatoCreato() {
+
         assertThat(ordine.getStato()).isEqualTo(Ordine.Stato.creato);
     }
 
