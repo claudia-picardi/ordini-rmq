@@ -162,7 +162,7 @@ public class Ordine {
         for (VoceOrdine v : inAttesa) {
             v.conferma();
         }
-        this.stato = Stato.confermato;
+        // this.stato = Stato.confermato;
         return inAttesa.toArray(new VoceOrdine[0]);
     }
 }
